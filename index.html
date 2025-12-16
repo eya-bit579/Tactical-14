@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TacticalArmory14 | Venta Responsable</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        :root {
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-main: #e0e0e0;
+            --accent: #d4af37; /* Dorado */
+            --danger: #c0392b;
+            --catorce-red: #8b0000; /* Rojo sangre oscuro para Catorce */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        /* --- Modal de Verificación de Edad --- */
+        #age-gate {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000; /* Z-index muy alto para tapar todo */
+        }
+        .gate-content {
+            background: var(--card-bg);
+            padding: 40px;
+            text-align: center;
+            border: 2px solid var(--accent);
+            max-width: 500px;
+        }
+        .btn-gate {
+            padding: 10px 20px;
+            margin: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+        }
+        .btn-yes { background-color: var(--accent); color: #000; }
+        .btn-no { background-color: var(--danger); color: white; }
+
+        /* --- Navegación --- */
+        nav {
+            background-color: #000;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--accent);
+            position: relative;
+            z-index: 100; /* Asegurar que el menú esté sobre el hero */
+        }
+        .logo { font-size: 1.5rem; font-weight: bold; letter-spacing: 2px; }
+        .menu a {
+            color: var(--text-main);
+            text-decoration: none;
+            margin-left: 20px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        /* --- Hero (Banner Principal) --- */
+        .hero {
+            /* IMPORTANTE: position: relative permite que los hijos absolutos se posicionen respecto a este contenedor */
+            position: relative; 
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://placehold.co/1200x400/222/444?text=Banner+Tactico+Profesional');
+            background-size: cover;
+            background-position: center;
+            height: 300px; /* Un poco más alto para dar espacio */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden; /* Evita que elementos salgan del banner */
+        }
+        .hero-content {
+            z-index: 1; /* Texto principal por debajo del banner flotante */
+        }
+        .hero h1 { font-size: 2.5rem; text-transform: uppercase; margin-bottom: 10px; }
+        .hero p { font-size: 1.2rem; color: #ccc; }
+
+        /* --- SECCIÓN CATORCE (Insiginia Flotante) --- */
+        .catorce-banner {
+            position: absolute; /* Posicionamiento absoluto */
+            top: 30px;          /* Distancia desde arriba */
+            right: 30px;        /* Distancia desde la derecha */
+            background: rgba(15, 15, 15, 0.9); /* Fondo semi-transparente */
+            border-left: 4px solid var(--catorce-red);
+            padding: 20px;
+            width: 220px;       /* Ancho fijo para que sea compacto */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            z-index: 10;        /* Por encima del texto del hero */
+            display: flex;
+            flex-direction: column; /* Apilar texto y botón verticalmente */
+            gap: 15px;
+            backdrop-filter: blur(5px); /* Efecto de desenfoque en el fondo */
+        }
+
+        .catorce-text h3 {
+            margin: 0;
+            font-size: 1.1rem; /* Fuente más pequeña */
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .catorce-text p {
+            color: #aaa;
+            margin: 5px 0 0;
+            font-style: italic;
+            font-size: 0.85rem; /* Fuente más pequeña */
+        }
+
+        .btn-catorce {
+            background-color: var(--catorce-red);
+            color: #fff;
+            border: 1px solid #ff0000;
+            padding: 10px;      /* Botón más compacto */
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            width: 100%;        /* Botón ocupa todo el ancho */
+            text-align: center;
+        }
+        .btn-catorce:hover {
+            background-color: #500000;
+            box-shadow: 0 0 10px #ff0000;
+            letter-spacing: 1px;
+        }
+        
+        /* --- Contenedor Principal --- */
+        .container { max-width: 1200px; margin: 60px auto; padding: 0 20px; }
+        h2.section-title { text-align: center; text-transform: uppercase; margin-bottom: 40px; color: var(--text-main); }
+
+        /* --- Grid de Productos --- */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background-color: var(--card-bg);
+            border: 1px solid #444;
+            padding: 20px;
+            transition: transform 0.3s, border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover { transform: translateY(-7px); border-color: var(--accent); box-shadow: 0 10px 20px -10px rgba(0,0,0,0.5); }
+        
+        .product-img {
+            width: 100%;
+            height: 180px;
+            background-color: #222;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        .product-card h3 { margin: 10px 0; font-size: 1.1rem; }
+
+        .specs {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .spec-tag { background: #111; padding: 3px 8px; border-radius: 4px; border: 1px solid #333; }
+
+        .price { font-size: 1.4rem; color: var(--accent); font-weight: bold; display: block; margin-bottom: 15px; }
+
+        .legal-notice {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 15px;
+            font-style: italic;
+            flex-grow: 1;
+        }
+
+        .btn-buy {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent);
+            border: none;
+            font-weight: bold;
+            color: #1a1a1a;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background-color 0.2s;
+            font-size: 0.9rem;
+        }
+        .btn-buy:hover { background-color: #eac75a; }
+
+        /* --- Sección de Marcas --- */
+        .brands-section {
+            background-color: #080808;
+            padding: 40px 0;
+            text-align: center;
+            border-top: 1px solid #222;
+            border-bottom: 1px solid #222;
+            margin-top: 60px;
+        }
+        .brands-grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            opacity: 0.5;
+        }
+        .brand-name {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            user-select: none;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background-color: #111;
+            color: #777;
+            padding: 60px 0 30px;
+            font-size: 0.9rem;
+            border-top: 3px solid var(--accent);
+        }
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 50px;
+            padding: 0 30px;
+        }
+        .footer-col h4 {
+            color: var(--text-main);
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 1rem;
+        }
+        .footer-col ul { list-style: none; padding: 0; margin: 0; }
+        .footer-col li { margin-bottom: 12px; }
+        .footer-col a { color: #888; text-decoration: none; transition: 0.3s; }
+        .footer-col a:hover { color: var(--accent); padding-left: 5px; }
+
+        .newsletter-input {
+            background: #222;
+            border: 1px solid #333;
+            padding: 12px;
+            width: 65%;
+            color: white;
+            font-family: inherit;
+        }
+        .newsletter-btn {
+            background: var(--accent);
+            border: none;
+            padding: 12px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #1a1a1a;
+            transition: 0.2s;
+        }
+        .newsletter-btn:hover { background-color: #eac75a; }
+
+        .copyright {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 25px;
+            border-top: 1px solid #222;
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        /* --- Modal Catorce (Formulario) --- */
+        #modal-catorce {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000; /* Por encima de todo excepto el age-gate */
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .catorce-form {
+            background: #111;
+            border: 2px solid var(--catorce-red);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            box-shadow: 0 0 50px rgba(139, 0, 0, 0.3);
+        }
+
+        .catorce-form h2 {
+            color: var(--catorce-red);
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            text-align: center;
+            margin-top: 0;
+            letter-spacing: 2px;
+        }
+
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; color: #aaa; margin-bottom: 8px; font-size: 0.9rem; font-family: 'Courier New', monospace; }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            background: #080808;
+            border: 1px solid #333;
+            color: var(--catorce-red);
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            box-sizing: border-box; /* Para que el padding no afecte el ancho */
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--catorce-red);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            color: #666;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .close-btn:hover { color: #fff; }
+
+    </style>
+</head>
+<body>
+
+    <div id="age-gate">
+        <div class="gate-content">
+            <h2>Acceso Restringido</h2>
+            <p>Este sitio web vende productos regulados. Debes ser mayor de edad según las leyes de tu jurisdicción para ingresar.</p>
+            <br>
+            <h3>¿Tienes más de 18/21 años?</h3>
+            <button class="btn-gate btn-yes" onclick="document.getElementById('age-gate').style.display='none'">SÍ, SOY MAYOR DE EDAD</button>
+            <button class="btn-gate btn-no" onclick="alert('Acceso denegado.')">NO, SALIR</button>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo">TACTICAL<span style="color:var(--accent)">ARMORY14</span></div>
+        <div class="menu">
+            <a href="#">Armas Cortas</a>
+            <a href="#">Rifles</a>
+            <a href="#">Munición</a>
+            <a href="#">Licencias</a>
+            <a href="#">Carrito (0)</a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        
+        <div class="hero-content">
+            <h1>Precisión. Seguridad. Legalidad.</h1>
+            <p>Equipamiento profesional para usuarios responsables.</p>
+        </div>
+
+        <div class="catorce-banner">
+            <div class="catorce-text">
+                <h3>¿PROBLEMAS DE LOGÍSTICA?</h3>
+                <p>"¿Quieres desaparecer un cerdo de 200 lbs?"</p>
+            </div>
+            <button class="btn-catorce" onclick="abrirCatorce()">Comunícate con Catorce</button>
+        </div>
+
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">Productos Destacados</h2>
+        <div class="products-grid">
+            
+            <div class="product-card">
+                <img src="https://fotos.perfil.com//2020/06/29/900/0/2906pistolas-978390.jpg" alt="Pistola 9mm" class="product-img">
+                <h3>Modelo X-Tactical 9mm</h3>
+                <div class="specs">
+                    <span class="spec-tag">Cal: 9mm</span>
+                    <span class="spec-tag">Cap: 17+1</span>
+                    <span class="spec-tag">Polímero</span>
+                </div>
+                <span class="price">$599.00 USD</span>
+                <p class="legal-notice">* Requiere envío a Distribuidor Autorizado (FFL).</p>
+                <button class="btn-buy">Seleccionar Distribuidor</button>
+            </div>
+
+            <div class="product-card">
+                <img src="https://shootingzaragoza.com/wp-content/uploads/2024/05/rifle-de-cerrojo-savage-110-precision-308-win-zurdo.jpg" alt="Rifle Precisión" class="product-img">
+                <h3>Rifle Precisión .308 Win (Zurdo)</h3>
+                <div class="specs">
+                    <span class="spec-tag">Cal: .308 Win</span>
+                    <span class="spec-tag">Cerrojo</span>
+                    <span class="spec-tag">Chasis Aluminio</span>
+                </div>
+                <span class="price">$1,250.00 USD</span>
+                <p class="legal-notice">* Requiere envío a Distribuidor Autorizado (FFL).</p>
+                <button class="btn-buy">Seleccionar Distribuidor</button>
+            </div>
+
+            <div class="product-card">
+                <img src="https://www.cvlife.com/cdn/shop/files/CVLIFE_FoxSpook_3-9x40_Riflescope_R4_Reticle_Crosshair_Optics_Scope_with_20mm_Free_Mounts.jpg?v=1748326435" alt="Mira Óptica" class="product-img">
+                <h3>Mira Óptica CVLIFE 3-9x40</h3>
+                <div class="specs">
+                    <span class="spec-tag">Zoom: 3-9x</span>
+                    <span class="spec-tag">Obj: 40mm</span>
+                    <span class="spec-tag">Monturas incl.</span>
+                </div>
+                <span class="price">$199.00 USD</span>
+                <p class="legal-notice">Envío directo a domicilio disponible para accesorios.</p>
+                <button class="btn-buy">Añadir al Carrito</button>
+            </div>
+
+        </div>
+    </div>
+    <div class="brands-section">
+        <div class="container" style="margin:0 auto;">
+            <h3 style="color:#444; margin-bottom:30px; text-transform:uppercase; letter-spacing: 2px;">Aliados Estratégicos</h3>
+            <div class="brands-grid">
+                <span class="brand-name">GLOCK</span>
+                <span class="brand-name">SIG SAUER</span>
+                <span class="brand-name">H&K</span>
+                <span class="brand-name">BERETTA</span>
+                <span class="brand-name">DANIEL DEFENSE</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-col">
+                <h4>Tactical Armory 14</h4>
+                <p style="line-height: 1.6;">Tu fuente confiable de equipamiento táctico de alto rendimiento. Operamos bajo estricto cumplimiento de todas las normativas federales y locales.</p>
+                <br>
+                <p>📍 Ubicación Segura, Sótano -3.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Servicio al Cliente</h4>
+                <ul>
+                    <li><a href="#">Estado del Pedido</a></li>
+                    <li><a href="#">Localizador de FFL</a></li>
+                    <li><a href="#">Garantía y Devoluciones</a></li>
+                    <li><a href="#">Preguntas Frecuentes</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Información Legal</h4>
+                <ul>
+                    <li><a href="#">Términos de Servicio</a></li>
+                    <li><a href="#">Política de Privacidad</a></li>
+                    <li><a href="#">Leyes Estatales</a></li>
+                    <li><a href="#">Descargo de Responsabilidad</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Intel y Ofertas</h4>
+                <p>Suscríbete para recibir alertas de stock crítico y novedades.</p>
+                <div style="display:flex; margin-top:15px;">
+                    <input type="email" placeholder="Email Seguro..." class="newsletter-input">
+                    <button class="newsletter-btn">SUSCRIBIR</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="copyright">
+            &copy; 2024 Tactical Armory 14 International. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <div id="modal-catorce">
+        <div class="catorce-form">
+            <span class="close-btn" onclick="cerrarCatorce()">&times;</span>
+            <h2>Solicitud de Enlace</h2>
+            <p style="text-align:center; color:#666; font-size:0.8rem; margin-bottom:25px; font-family:'Courier New';">CANAL SEGURO ACTIVO. CIFRADO DE EXTREMO A EXTREMO.</p>
+            
+            <div class="form-group">
+                <label>CÓDIGO / ALIAS</label>
+                <input type="text" placeholder="> Ingrese su identificador">
+            </div>
+            
+            <div class="form-group">
+                <label>UBICACIÓN DEL "PROBLEMA"</label>
+                <input type="text" placeholder="> Coordenadas o vectores">
+            </div>
+
+            <div class="form-group">
+                <label>PARÁMETROS (PESO APROX., URGENCIA)</label>
+                <textarea rows="5" placeholder="> Describa el requerimiento logístico..."></textarea>
+            </div>
+
+            <button class="btn-buy" style="background:var(--catorce-red); color:white; font-family:'Courier New'; letter-spacing:1px;" onclick="enviarMensaje()">TRANSMITIR SOLICITUD</button>
+        </div>
+    </div>
+
+    <script>
+        // Funciones para el modal de Catorce
+        function abrirCatorce() {
+            document.getElementById('modal-catorce').style.display = 'flex';
+        }
+
+        function cerrarCatorce() {
+            document.getElementById('modal-catorce').style.display = 'none';
+        }
+
+        function enviarMensaje() {
+            // Aquí iría la lógica real de envío seguro
+            let boton = document.querySelector('#modal-catorce .btn-buy');
+            boton.innerHTML = "TRANSMITIENDO...";
+            boton.style.opacity = "0.7";
+            
+            setTimeout(() => {
+                alert("Transmisión completada. Mensaje encriptado enviado a Catorce. No nos llames, nosotros te llamamos.");
+                cerrarCatorce();
+                boton.innerHTML = "TRANSMITIR SOLICITUD";
+                boton.style.opacity = "1";
+            }, 1500);
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            let modal = document.getElementById('modal-catorce');
+            if (event.target == modal) {
+                cerrarCatorce();
+            }
+        }
+    </script>
+</body>
+</html>
